@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\JobPosting;
 use App\Models\Pathwise;
 use App\Models\Skill;
+use App\Models\User;
 
 class PathwiseService
 {
@@ -15,7 +16,7 @@ class PathwiseService
         $this->aiAgent = $aiAgent;
     }
 
-    public function generate(array $jobInput): array
+    public function generate(array $jobInput, ?User $user = null): array
     {
         $aiSkills = $this->aiAgent->extractSkills(
             $jobInput['title'],
@@ -27,10 +28,16 @@ class PathwiseService
         $merged = $this->mergeWithDataset($aiSkills, $datasetScores);
         $ordered = $this->orderPathwise($merged);
 
-        Pathwise::create([
+        $pathwiseData = [
             'user_input' => $jobInput,
             'generated_plan' => $ordered,
-        ]);
+        ];
+
+        if ($user) {
+            $pathwiseData['user_id'] = $user->id;
+        }
+
+        Pathwise::create($pathwiseData);
 
         return $ordered;
     }
