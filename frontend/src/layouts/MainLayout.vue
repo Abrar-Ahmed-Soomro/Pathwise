@@ -18,7 +18,7 @@ async function handleLogout() {
 
 <template>
   <div class="min-h-screen bg-gray-50">
-    <nav class="bg-white shadow-sm border-b border-gray-200">
+    <nav class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
       <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
         <RouterLink :to="{ name: 'home' }" class="text-xl font-bold text-indigo-600 tracking-tight">
           Pathwise
