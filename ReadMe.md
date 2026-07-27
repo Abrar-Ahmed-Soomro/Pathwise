@@ -106,20 +106,66 @@ People want to learn the right skills in the right order, but job markets are no
 
 ## Getting Started
 
+### Prerequisites
+
+- PHP 8.2+
+- Composer
+- Node.js 18+
+- SQLite (default) or MySQL/PostgreSQL
+
+### Backend Setup
+
 ```bash
-# Backend
-composer create-project laravel/laravel backend
 cd backend
-composer require <ai-package>
-cp .env.example .env && php artisan key:generate
+composer install
+cp .env.example .env
+php artisan key:generate
 php artisan migrate --seed
 php artisan serve
-
-# Frontend
-npm create vite@latest frontend -- --template vue
-cd frontend
-npm install && npm run dev
 ```
+
+The API will be available at `http://localhost:8000`.
+
+### Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend will be available at `http://localhost:5173` with API proxy to the backend.
+
+### AI Configuration
+
+To enable AI-powered skill extraction, add your OpenAI API key to `backend/.env`:
+
+```
+OPENAI_API_KEY=sk-your-key-here
+OPENAI_MODEL=gpt-4o-mini
+```
+
+Without an API key, the system uses a fallback keyword-based skill extractor.
+
+### Running Tests
+
+```bash
+# Backend (Pest)
+cd backend && php artisan test
+
+# Frontend (Vitest)
+cd frontend && npm test
+```
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/jobs` | List all seeded jobs with skills |
+| `POST` | `/api/jobs` | Create a new job posting |
+| `POST` | `/api/pathwise/generate` | Generate a learning path from job input |
+| `GET` | `/api/pathwise` | List past generated learning paths |
+| `GET` | `/api/pathwise/{id}` | Get a specific learning path |
 
 ## Goals
 

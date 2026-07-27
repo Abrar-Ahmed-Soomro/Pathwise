@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\JobPosting;
+use App\Models\Pathwise;
+use App\Models\Skill;
+
+class PathwiseService
+{
+    private AiAgentService $aiAgent;
+
+    public function __construct(AiAgentService $aiAgent)
+    {
+        $this->aiAgent = $aiAgent;
+    }
+
+    public function generate(array $jobInput): array
+    {
+        $aiSkills = $this->aiAgent->extractSkills(
+            $jobInput['title'],
+            $jobInput['description'],
+            $jobInput['requirements']
+        );
+
+        $datasetScores = $this->computeDatasetScores();
+        $merged = $this->mergeWithDataset($aiSkills, $datasetScores);
+        $ordered = $this->orderPathwise($merged);
+
+        Pathwise::create([
+            'user_input' => $jobInput,
+            'generated_plan' => $ordered,
+        ]);
+
+        return $ordered;
+    }
+
+    public function computeDatasetScores(): array
+    {
+        $totalJobs = JobPosting::count();
+        $skills = Skill::with('classification')->get();
+        $scores = [];
+
+        foreach ($skills as $skill) {
+            $frequency = $skill->jobPostings()->count();
+            $demand = $this->classifyDemand($frequency, $totalJobs);
+
+            $scores[$skill->name] = [
+                'skill_id' => $skill->id,
+                'name' => $skill->name,
+                'description' => $skill->description,
+                'classification' => $skill->classification->name,
+                'frequency' => $frequency,
+                'total_jobs' => $totalJobs,
+                'demand' => $demand,
+            ];
+        }
+
+        return $scores;
+    }
+
+    private function classifyDemand(int $frequency, int $totalJobs): string
+    {
+        $ratio = $frequency / $totalJobs;
+
+        if ($ratio >= 1.0) {
+            return 'common';
+        }
+
+        if ($ratio >= 0.6) {
+            return 'mostly_required';
+        }
+
+        return 'rare';
+    }
+
+    private function mergeWithDataset(array $aiSkills, array $datasetScores): array
+    {
+        $merged = [];
+
+        foreach ($aiSkills as $aiSkill) {
+            $name = $aiSkill['name'];
+            $dataset = $datasetScores[$name] ?? null;
+
+            $merged[$name] = [
+                'name' => $name,
+                'description' => $aiSkill['description'] ?? ($dataset['description'] ?? ''),
+                'classification' => $aiSkill['classification'] ?? ($dataset['classification'] ?? 'Soft Skills'),
+                'frequency' => $dataset['frequency'] ?? 0,
+                'total_jobs' => $dataset['total_jobs'] ?? JobPosting::count(),
+                'demand' => $dataset['demand'] ?? 'rare',
+                'source' => $dataset ? 'dataset+ai' : 'ai_only',
+            ];
+        }
+
+        foreach ($datasetScores as $name => $score) {
+            if (! isset($merged[$name])) {
+                $merged[$name] = [
+                    'name' => $name,
+                    'description' => $score['description'],
+                    'classification' => $score['classification'],
+                    'frequency' => $score['frequency'],
+                    'total_jobs' => $score['total_jobs'],
+                    'demand' => $score['demand'],
+                    'source' => 'dataset_only',
+                ];
+            }
+        }
+
+        return $merged;
+    }
+
+    private function orderPathwise(array $skills): array
+    {
+        $demandOrder = ['common' => 0, 'mostly_required' => 1, 'rare' => 2];
+
+        usort($skills, function ($a, $b) use ($demandOrder) {
+            $demandA = $demandOrder[$a['demand']] ?? 3;
+            $demandB = $demandOrder[$b['demand']] ?? 3;
+
+            if ($demandA !== $demandB) {
+                return $demandA <=> $demandB;
+            }
+
+            if ($a['classification'] !== $b['classification']) {
+                return $a['classification'] <=> $b['classification'];
+            }
+
+            return $b['frequency'] <=> $a['frequency'];
+        });
+
+        $grouped = [];
+
+        foreach ($skills as $skill) {
+            $grouped[$skill['demand']][$skill['classification']][] = $skill;
+        }
+
+        return [
+            'skills' => $skills,
+            'grouped' => $grouped,
+            'summary' => $this->buildSummary($skills),
+        ];
+    }
+
+    private function buildSummary(array $skills): array
+    {
+        $counts = ['common' => 0, 'mostly_required' => 0, 'rare' => 0];
+
+        foreach ($skills as $skill) {
+            $counts[$skill['demand']]++;
+        }
+
+        return $counts;
+    }
+}
