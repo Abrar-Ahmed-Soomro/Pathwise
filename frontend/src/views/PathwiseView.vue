@@ -1,9 +1,10 @@
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { usePathwiseStore } from "../stores/pathwise";
 import SkillCard from "../components/SkillCard.vue";
 
 const store = usePathwiseStore();
+const planDetail = ref(null);
 
 onMounted(() => {
   store.fetchPastPlans();
@@ -36,6 +37,10 @@ function formatDate(dateStr) {
 
 function viewPlan(plan) {
   store.currentPlan = plan.generated_plan;
+  store.selectedPlanTitle = plan.user_input.title;
+  setTimeout(() => {
+    planDetail.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 50);
 }
 </script>
 
@@ -78,10 +83,18 @@ function viewPlan(plan) {
       </div>
     </div>
 
-    <div v-if="store.currentPlan">
-      <h2 class="text-2xl font-bold text-gray-900 mb-4">
-        Generated Learning Path
-      </h2>
+    <div v-if="store.currentPlan" ref="planDetail">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold text-gray-900">
+          {{ store.selectedPlanTitle }}
+        </h2>
+        <button
+          @click="store.currentPlan = null"
+          class="text-sm text-gray-500 hover:text-gray-700 underline"
+        >
+          ← Back to list
+        </button>
+      </div>
 
       <div class="mb-6 flex gap-3">
         <div

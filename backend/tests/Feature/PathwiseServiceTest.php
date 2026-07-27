@@ -38,7 +38,6 @@ it('generates pathwise with fallback skills and stores with user', function () {
     $plan = $service->generate([
         'title' => 'Test Developer',
         'description' => 'Build apps with React and Python',
-        'requirements' => 'React, Python, SQL, Docker',
     ], $user);
 
     expect($plan)->toBeArray();
@@ -55,7 +54,6 @@ it('orders pathwise with common first', function () {
     $plan = $service->generate([
         'title' => 'Test Developer',
         'description' => 'Build apps',
-        'requirements' => 'React, Python',
     ]);
 
     $skills = $plan['skills'];

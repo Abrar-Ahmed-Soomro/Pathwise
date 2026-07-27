@@ -9,7 +9,6 @@ const router = useRouter();
 const form = ref({
   title: "",
   description: "",
-  requirements: "",
 });
 
 const submitted = ref(false);
@@ -65,27 +64,14 @@ async function handleSubmit() {
         id="description"
         v-model="form.description"
         required
-        rows="5"
-        placeholder="Describe the role, responsibilities, and what the person will be doing..."
+        rows="8"
+        placeholder="Paste the full job description here — include the role, responsibilities, required skills, and any other details..."
         class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
       ></textarea>
-    </div>
-
-    <div>
-      <label
-        for="requirements"
-        class="block text-sm font-medium text-gray-700 mb-1"
-      >
-        Requirements
-      </label>
-      <textarea
-        id="requirements"
-        v-model="form.requirements"
-        required
-        rows="4"
-        placeholder="List the skills, technologies, and experience required..."
-        class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
-      ></textarea>
+      <p class="mt-1 text-xs text-gray-500">
+        AI will automatically extract skills and technologies from this
+        description.
+      </p>
     </div>
 
     <button
@@ -110,7 +96,7 @@ async function handleSubmit() {
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
           ></path>
         </svg>
-        Generating pathwise...
+        Extracting skills & generating path...
       </span>
       <span v-else>Generate Learning Path</span>
     </button>

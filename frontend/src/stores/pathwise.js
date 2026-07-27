@@ -4,6 +4,7 @@ import { pathwiseService, jobService } from "../services/api";
 
 export const usePathwiseStore = defineStore("pathwise", () => {
   const currentPlan = ref(null);
+  const selectedPlanTitle = ref(null);
   const pastPlans = ref([]);
   const jobs = ref([]);
   const loading = ref(false);
@@ -71,6 +72,7 @@ export const usePathwiseStore = defineStore("pathwise", () => {
 
   return {
     currentPlan,
+    selectedPlanTitle,
     pastPlans,
     jobs,
     loading,

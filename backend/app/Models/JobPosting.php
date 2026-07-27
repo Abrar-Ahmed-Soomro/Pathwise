@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class JobPosting extends Model
 {
-    protected $fillable = ['title', 'description', 'requirements', 'user_id'];
+    protected $fillable = ['title', 'description', 'user_id'];
 
     public function user(): BelongsTo
     {

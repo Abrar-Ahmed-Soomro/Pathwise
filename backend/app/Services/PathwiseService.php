@@ -20,8 +20,7 @@ class PathwiseService
     {
         $aiSkills = $this->aiAgent->extractSkills(
             $jobInput['title'],
-            $jobInput['description'],
-            $jobInput['requirements']
+            $jobInput['description']
         );
 
         $datasetScores = $this->computeDatasetScores();

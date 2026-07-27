@@ -40,32 +40,27 @@ class JobPostingSeeder extends Seeder
         $jobs = [
             [
                 'title' => 'Frontend Developer',
-                'description' => 'Build responsive web applications using modern JavaScript frameworks. Collaborate with designers to implement pixel-perfect UIs.',
-                'requirements' => 'Experience with React, TypeScript, and responsive design. Strong HTML/CSS skills.',
+                'description' => 'Build responsive web applications using modern JavaScript frameworks. Collaborate with designers to implement pixel-perfect UIs. Experience with React, TypeScript, and responsive design. Strong HTML/CSS skills.',
                 'skills' => ['Git', 'JavaScript', 'React', 'TypeScript', 'Communication'],
             ],
             [
                 'title' => 'Backend Developer',
-                'description' => 'Design and build scalable server-side applications and RESTful APIs. Work with databases and cloud infrastructure.',
-                'requirements' => 'Proficiency in Python or Node.js, SQL databases, and API design.',
+                'description' => 'Design and build scalable server-side applications and RESTful APIs. Work with databases and cloud infrastructure. Proficiency in Python or Node.js, SQL databases, and API design.',
                 'skills' => ['Git', 'REST APIs', 'SQL', 'Python', 'Docker'],
             ],
             [
                 'title' => 'DevOps Engineer',
-                'description' => 'Manage CI/CD pipelines, containerized deployments, and cloud infrastructure. Ensure high availability and reliability.',
-                'requirements' => 'Experience with Docker, Kubernetes, and infrastructure-as-code.',
+                'description' => 'Manage CI/CD pipelines, containerized deployments, and cloud infrastructure. Ensure high availability and reliability. Experience with Docker, Kubernetes, and infrastructure-as-code.',
                 'skills' => ['Git', 'Docker', 'Kubernetes', 'SQL', 'Communication'],
             ],
             [
                 'title' => 'Data Engineer',
-                'description' => 'Build and maintain data pipelines. Work with large datasets and ensure data quality and availability.',
-                'requirements' => 'Strong SQL skills, experience with Python, and data pipeline tools.',
+                'description' => 'Build and maintain data pipelines. Work with large datasets and ensure data quality and availability. Strong SQL skills, experience with Python, and data pipeline tools.',
                 'skills' => ['Git', 'Python', 'SQL', 'REST APIs', 'Communication'],
             ],
             [
                 'title' => 'Full Stack Developer',
-                'description' => 'Develop both frontend and backend features. Work across the entire stack from UI to database.',
-                'requirements' => 'Proficiency in JavaScript, React, Python, and SQL.',
+                'description' => 'Develop both frontend and backend features. Work across the entire stack from UI to database. Proficiency in JavaScript, React, Python, and SQL.',
                 'skills' => ['Git', 'JavaScript', 'React', 'Python', 'REST APIs'],
             ],
         ];

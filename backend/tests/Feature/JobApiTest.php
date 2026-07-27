@@ -19,7 +19,6 @@ it('lists user jobs only', function () {
     $this->user->jobPostings()->create([
         'title' => 'My Job',
         'description' => 'Desc',
-        'requirements' => 'Req',
     ]);
 
     $this->actingAs($this->user)->getJson('/api/jobs')->assertOk()->assertJsonCount(1);
@@ -29,14 +28,13 @@ it('validates job input', function () {
     $response = $this->actingAs($this->user)->postJson('/api/jobs', []);
 
     $response->assertUnprocessable()
-        ->assertJsonValidationErrors(['title', 'description', 'requirements']);
+        ->assertJsonValidationErrors(['title', 'description']);
 });
 
 it('creates a user-scoped job posting', function () {
     $response = $this->actingAs($this->user)->postJson('/api/jobs', [
         'title' => 'New Developer',
         'description' => 'A new role',
-        'requirements' => 'PHP, Laravel',
     ]);
 
     $response->assertCreated()
