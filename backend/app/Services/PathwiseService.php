@@ -67,6 +67,10 @@ class PathwiseService
 
     private function classifyDemand(int $frequency, int $totalJobs): string
     {
+        if ($totalJobs === 0) {
+            return 'rare';
+        }
+
         $ratio = $frequency / $totalJobs;
 
         if ($ratio >= 1.0) {
@@ -146,6 +150,33 @@ class PathwiseService
             'grouped' => $grouped,
             'summary' => $this->buildSummary($skills),
         ];
+    }
+
+    public function refreshSkillStats(array $plan): array
+    {
+        $totalJobs = JobPosting::count();
+
+        if (! isset($plan['skills'])) {
+            return $plan;
+        }
+
+        foreach ($plan['skills'] as &$skill) {
+            $skillModel = Skill::where('name', $skill['name'])->first();
+            $skill['frequency'] = $skillModel ? $skillModel->jobPostings()->count() : 0;
+            $skill['total_jobs'] = $totalJobs;
+            $skill['demand'] = $this->classifyDemand($skill['frequency'], $totalJobs);
+        }
+        unset($skill);
+
+        $plan['grouped'] = [];
+
+        foreach ($plan['skills'] as $skill) {
+            $plan['grouped'][$skill['demand']][$skill['classification']][] = $skill;
+        }
+
+        $plan['summary'] = $this->buildSummary($plan['skills']);
+
+        return $plan;
     }
 
     private function buildSummary(array $skills): array

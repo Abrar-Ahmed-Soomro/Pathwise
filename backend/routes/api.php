@@ -23,4 +23,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pathwise', [PathwiseController::class, 'index']);
     Route::post('/pathwise/generate', [PathwiseController::class, 'generate']);
     Route::get('/pathwise/{id}', [PathwiseController::class, 'show']);
+    Route::delete('/pathwise/{id}', [PathwiseController::class, 'destroy']);
 });

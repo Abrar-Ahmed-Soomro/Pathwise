@@ -72,6 +72,9 @@ export const pathwiseService = {
   getById(id) {
     return api.get(`/pathwise/${id}`);
   },
+  remove(id) {
+    return api.delete(`/pathwise/${id}`);
+  },
 };
 
 export const skillService = {

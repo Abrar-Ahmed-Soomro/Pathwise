@@ -19,7 +19,14 @@ class PathwiseController extends Controller
         $pathwise = $request->user()
             ->pathwise()
             ->latest()
-            ->get();
+            ->get()
+            ->map(function ($plan) {
+                $plan->generated_plan = $this->pathwiseService->refreshSkillStats(
+                    $plan->generated_plan
+                );
+
+                return $plan;
+            });
 
         return response()->json($pathwise);
     }
@@ -30,6 +37,8 @@ class PathwiseController extends Controller
             $request->validated(),
             $request->user()
         );
+
+        $plan = $this->pathwiseService->refreshSkillStats($plan);
 
         return response()->json([
             'pathwise' => $plan,
@@ -42,6 +51,21 @@ class PathwiseController extends Controller
             ->pathwise()
             ->findOrFail($id);
 
+        $pathwise->generated_plan = $this->pathwiseService->refreshSkillStats(
+            $pathwise->generated_plan
+        );
+
         return response()->json($pathwise);
+    }
+
+    public function destroy(Request $request, string $id): \Illuminate\Http\Response
+    {
+        $pathwise = $request->user()
+            ->pathwise()
+            ->findOrFail($id);
+
+        $pathwise->delete();
+
+        return response()->noContent();
     }
 }

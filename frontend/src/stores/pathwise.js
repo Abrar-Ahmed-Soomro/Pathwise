@@ -70,6 +70,21 @@ export const usePathwiseStore = defineStore("pathwise", () => {
     error.value = null;
   }
 
+  async function deletePlan(id) {
+    error.value = null;
+    try {
+      await pathwiseService.remove(id);
+      pastPlans.value = pastPlans.value.filter((p) => p.id !== id);
+      if (currentPlan.value && !pastPlans.value.find((p) => p.id === id)) {
+        currentPlan.value = null;
+        selectedPlanTitle.value = null;
+      }
+    } catch (e) {
+      error.value = e.response?.data?.message || "Failed to delete plan";
+      throw e;
+    }
+  }
+
   return {
     currentPlan,
     selectedPlanTitle,
@@ -81,6 +96,7 @@ export const usePathwiseStore = defineStore("pathwise", () => {
     generatePathwise,
     fetchPastPlans,
     fetchPlanById,
+    deletePlan,
     clearError,
   };
 });

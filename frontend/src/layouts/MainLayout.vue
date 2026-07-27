@@ -25,10 +25,13 @@ async function handleLogout() {
         </RouterLink>
         <div class="flex items-center gap-4 text-sm">
           <RouterLink :to="{ name: 'home' }" class="text-gray-600 hover:text-indigo-600 transition-colors">
-            New Pathwise
+            Dashboard
           </RouterLink>
           <RouterLink :to="{ name: 'pathwise' }" class="text-gray-600 hover:text-indigo-600 transition-colors">
             History
+          </RouterLink>
+          <RouterLink :to="{ name: 'create' }" class="text-gray-600 hover:text-indigo-600 transition-colors">
+            New Pathwise
           </RouterLink>
           <RouterLink :to="{ name: 'profile' }" class="text-gray-600 hover:text-indigo-600 transition-colors">
             Profile

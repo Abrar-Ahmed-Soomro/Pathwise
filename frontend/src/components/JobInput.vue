@@ -17,7 +17,7 @@ async function handleSubmit() {
   submitted.value = true;
   try {
     await store.generatePathwise(form.value);
-    router.push("/pathwise");
+    router.push({ name: "home" });
   } catch {
     // error is handled by the store
   }
