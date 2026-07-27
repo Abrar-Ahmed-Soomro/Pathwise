@@ -1,6 +1,6 @@
-# ToDo — RoadMap Project
+# ToDo — Pathwise Project
 
-Tasks to complete the RoadMap codebase (Laravel + VueJS + AI agent).
+Tasks to complete the Pathwise codebase (Laravel + VueJS + AI agent).
 
 ## 1. Project Setup
 - [ ] Initialize Git repo and folder structure (`backend/`, `frontend/`)
@@ -15,8 +15,8 @@ Tasks to complete the RoadMap codebase (Laravel + VueJS + AI agent).
 - [ ] Create migration: `jobs` (id, title, description, requirements)
 - [ ] Create migration: `skills` (id, name, classification_id, description)
 - [ ] Create migration: `job_skill` pivot (job_id, skill_id)
-- [ ] Create migration: `roadmaps` (id, user_input JSON, generated_plan JSON)
-- [ ] Define Eloquent models: Job, Skill, Classification, Roadmap
+- [ ] Create migration: `pathwise` (id, user_input JSON, generated_plan JSON)
+- [ ] Define Eloquent models: Job, Skill, Classification, Pathwise
 - [ ] Define relationships: Job↔Skill (many-to-many), Skill→Classification (belongsTo)
 
 ## 3. Sample Dataset
@@ -33,18 +33,18 @@ Tasks to complete the RoadMap codebase (Laravel + VueJS + AI agent).
 - [ ] Parse AI response into structured skill list
 - [ ] Handle errors / fallbacks when AI unavailable
 
-## 5. Scoring & Roadmap Logic
-- [ ] Create `RoadmapService` to compute skill frequency across 5 jobs
+## 5. Scoring & Pathwise Logic
+- [ ] Create `PathwiseService` to compute skill frequency across 5 jobs
 - [ ] Classify demand: common / mostly_required / rare
-- [ ] Order roadmap: common → mostly_required → rare, grouped by classification
+- [ ] Order pathwise: common → mostly_required → rare, grouped by classification
 - [ ] Merge AI output with dataset scoring
-- [ ] Store generated roadmap in `roadmaps` table
+- [ ] Store generated pathwise in `pathwise` table
 
 ## 6. Backend API
 - [ ] `POST /api/jobs` — submit job details (Form Request validation)
-- [ ] `POST /api/roadmap/generate` — run agent + scoring, return roadmap
-- [ ] `GET /api/roadmaps` — list past roadmaps
-- [ ] `GET /api/roadmaps/{id}` — show one roadmap
+- [ ] `POST /api/pathwise/generate` — run agent + scoring, return pathwise
+- [ ] `GET /api/pathwise` — list past pathwise
+- [ ] `GET /api/pathwise/{id}` — show one pathwise
 - [ ] `GET /api/jobs` — list seeded jobs
 - [ ] Add CORS config for Vue frontend
 
@@ -52,12 +52,12 @@ Tasks to complete the RoadMap codebase (Laravel + VueJS + AI agent).
 - [ ] Set up router, Pinia store, Axios base URL
 - [ ] Build `JobInput` component (form: title, description, requirements)
 - [ ] Build API service layer (calls Laravel endpoints)
-- [ ] Build `RoadmapView` component (ordered, categorized skill cards)
+- [ ] Build `PathwiseView` component (ordered, categorized skill cards)
 - [ ] Add loading / error states for AI calls
-- [ ] Style with Tailwind (clean, readable roadmap UI)
+- [ ] Style with Tailwind (clean, readable pathwise UI)
 
 ## 8. End-to-End Wiring
-- [ ] Connect Vue form → Laravel API → AI agent → scoring → roadmap response
+- [ ] Connect Vue form → Laravel API → AI agent → scoring → pathwise response
 - [ ] Verify full flow with the 5 seeded jobs
 - [ ] Test priority ordering (common first, rare last)
 
