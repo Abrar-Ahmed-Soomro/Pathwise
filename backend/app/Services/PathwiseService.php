@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\JobPosting;
 use App\Models\Pathwise;
 use App\Models\Skill;
 use App\Models\User;
@@ -23,7 +22,8 @@ class PathwiseService
             $jobInput['description']
         );
 
-        $datasetScores = $this->computeDatasetScores();
+        $userId = $user?->id;
+        $datasetScores = $this->computeDatasetScores($userId);
         $merged = $this->mergeWithDataset($aiSkills, $datasetScores);
         $ordered = $this->orderPathwise($merged);
 
@@ -41,14 +41,21 @@ class PathwiseService
         return $ordered;
     }
 
-    public function computeDatasetScores(): array
+    public function computeDatasetScores(?int $userId = null): array
     {
-        $totalJobs = JobPosting::count();
+        $totalJobs = $userId
+            ? Pathwise::where('user_id', $userId)->count()
+            : Pathwise::count();
         $skills = Skill::with('classification')->get();
         $scores = [];
 
         foreach ($skills as $skill) {
-            $frequency = $skill->jobPostings()->count();
+            $frequency = $userId
+                ? Pathwise::where('user_id', $userId)
+                    ->whereJsonContains('generated_plan->skills', [['name' => $skill->name]])
+                    ->count()
+                : Pathwise::whereJsonContains('generated_plan->skills', [['name' => $skill->name]])
+                    ->count();
             $demand = $this->classifyDemand($frequency, $totalJobs);
 
             $scores[$skill->name] = [
@@ -97,7 +104,7 @@ class PathwiseService
                 'description' => $aiSkill['description'] ?? ($dataset['description'] ?? ''),
                 'classification' => $aiSkill['classification'] ?? ($dataset['classification'] ?? 'Soft Skills'),
                 'frequency' => $dataset['frequency'] ?? 0,
-                'total_jobs' => $dataset['total_jobs'] ?? JobPosting::count(),
+                'total_jobs' => $dataset['total_jobs'] ?? Pathwise::count(),
                 'demand' => $dataset['demand'] ?? 'rare',
                 'source' => $dataset ? 'dataset+ai' : 'ai_only',
             ];
@@ -152,17 +159,24 @@ class PathwiseService
         ];
     }
 
-    public function refreshSkillStats(array $plan): array
+    public function refreshSkillStats(array $plan, ?int $userId = null): array
     {
-        $totalJobs = JobPosting::count();
+        $totalJobs = $userId
+            ? Pathwise::where('user_id', $userId)->count()
+            : Pathwise::count();
 
         if (! isset($plan['skills'])) {
             return $plan;
         }
 
         foreach ($plan['skills'] as &$skill) {
-            $skillModel = Skill::where('name', $skill['name'])->first();
-            $skill['frequency'] = $skillModel ? $skillModel->jobPostings()->count() : 0;
+            $skillName = $skill['name'];
+            $skill['frequency'] = $userId
+                ? Pathwise::where('user_id', $userId)
+                    ->whereJsonContains('generated_plan->skills', [['name' => $skillName]])
+                    ->count()
+                : Pathwise::whereJsonContains('generated_plan->skills', [['name' => $skillName]])
+                    ->count();
             $skill['total_jobs'] = $totalJobs;
             $skill['demand'] = $this->classifyDemand($skill['frequency'], $totalJobs);
         }

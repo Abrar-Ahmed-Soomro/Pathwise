@@ -16,13 +16,16 @@ class PathwiseController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $userId = $request->user()->id;
+
         $pathwise = $request->user()
             ->pathwise()
             ->latest()
             ->get()
-            ->map(function ($plan) {
+            ->map(function ($plan) use ($userId) {
                 $plan->generated_plan = $this->pathwiseService->refreshSkillStats(
-                    $plan->generated_plan
+                    $plan->generated_plan,
+                    $userId
                 );
 
                 return $plan;
@@ -38,7 +41,7 @@ class PathwiseController extends Controller
             $request->user()
         );
 
-        $plan = $this->pathwiseService->refreshSkillStats($plan);
+        $plan = $this->pathwiseService->refreshSkillStats($plan, $request->user()->id);
 
         return response()->json([
             'pathwise' => $plan,
@@ -52,7 +55,8 @@ class PathwiseController extends Controller
             ->findOrFail($id);
 
         $pathwise->generated_plan = $this->pathwiseService->refreshSkillStats(
-            $pathwise->generated_plan
+            $pathwise->generated_plan,
+            $request->user()->id
         );
 
         return response()->json($pathwise);
