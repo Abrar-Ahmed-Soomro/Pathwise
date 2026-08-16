@@ -22,6 +22,9 @@
 /public/assets
 /public/index.html
 /public/favicon.svg
+/public/favicon-32x32.png
+/public/favicon-192x192.png
+/public/apple-touch-icon.png
 /public/icons.svg
 /storage/*.key
 /storage/pail
