@@ -113,7 +113,11 @@ People want to learn the right skills in the right order, but job markets are no
 - Node.js 18+
 - SQLite (default) or MySQL/PostgreSQL
 
-### Backend Setup
+### Local Testing (Development)
+
+Run the backend and frontend dev servers side by side.
+
+#### Backend
 
 ```bash
 cd backend
@@ -126,7 +130,7 @@ php artisan serve
 
 The API will be available at `http://localhost:8000`.
 
-### Frontend Setup
+#### Frontend
 
 ```bash
 cd frontend
@@ -135,6 +139,76 @@ npm run dev
 ```
 
 The frontend will be available at `http://localhost:5173` with API proxy to the backend.
+
+#### Running Tests
+
+```bash
+# Backend (Pest)
+cd backend && php artisan test
+
+# Frontend (Vitest)
+cd frontend && npm test
+```
+
+### Deployment (Production)
+
+Build the Vue app into Laravel's `public/` directory so the whole app (SPA + `/api`)
+is served from **one origin** on **any port**:
+
+```bash
+# 1. Build the frontend
+cd frontend
+npm install
+npm run build                          # outputs to frontend/dist
+
+# 2. Deploy the build into Laravel's public dir
+cd ../backend
+mkdir -p public
+rsync -a --delete \
+    --exclude index.php \
+    --exclude .htaccess \
+    --exclude robots.txt \
+    --exclude favicon.ico \
+    ../frontend/dist/ public/
+
+# 3. Run
+php artisan serve                     # or: php artisan serve --port=8080
+```
+
+Open `http://localhost:8080` (or whatever port you chose) — no port-8000/proxy dependency.
+
+If you want to host the frontend separately, build with a custom API URL:
+
+```bash
+cd frontend
+VITE_API_BASE_URL=https://api.example.com npm run build
+# serve the frontend/dist directory with any static host
+```
+
+#### Nginx (PHP-FPM)
+
+```nginx
+server {
+    listen 80;
+    server_name yourdomain.com;
+    root /path/to/Pathwise/backend/public;
+    index index.php;
+
+    location /api/ {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location / {
+        try_files $uri /index.html;   # SPA fallback
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+    }
+}
+```
 
 ### AI Configuration
 
@@ -146,16 +220,6 @@ OPENAI_MODEL=gpt-4o-mini
 ```
 
 Without an API key, the system uses a fallback keyword-based skill extractor.
-
-### Running Tests
-
-```bash
-# Backend (Pest)
-cd backend && php artisan test
-
-# Frontend (Vitest)
-cd frontend && npm test
-```
 
 ### API Endpoints
 

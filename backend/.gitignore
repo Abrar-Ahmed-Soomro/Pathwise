@@ -18,6 +18,11 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+# built Vue frontend (deployed via rsync, see "Deployment" in ReadMe.md)
+/public/assets
+/public/index.html
+/public/favicon.svg
+/public/icons.svg
 /storage/*.key
 /storage/pail
 /vendor
